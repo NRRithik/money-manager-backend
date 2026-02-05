@@ -4,12 +4,15 @@ const cors = require("cors");
 
 const app = express();
 
-// CORS for Vercel
+// Handle CORS preflight OPTIONS requests
+app.options("*", cors());
+
+// CORS middleware
 app.use(cors({
   origin: "*",
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
+  allowedHeaders: ["Content-Type", "Authorization", "Accept"]
 }));
 
 app.use(express.json());
@@ -25,6 +28,17 @@ app.get("/", (req, res) => {
       categorySummary: "/api/transactions/category-summary"
     }
   });
+});
+
+// Handle OPTIONS for all routes
+app.use((req, res, next) => {
+  if (req.method === "OPTIONS") {
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    res.header("Access-Control-Allow-Headers", "Content-Type, Authorization, Accept");
+    return res.status(200).end();
+  }
+  next();
 });
 
 // API routes
